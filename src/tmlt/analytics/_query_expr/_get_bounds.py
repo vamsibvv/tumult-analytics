@@ -15,10 +15,10 @@ from tmlt.analytics.keyset import KeySet
 from ._base import (
     GroupedMeasurementQueryExpr,
     QueryExprVisitor,
-    _schema_for_groupby,
-    _validate_child_is_transformation,
-    _validate_groupby,
-    _validate_measure_column,
+    schema_for_groupby,
+    validate_child_is_transformation,
+    validate_groupby,
+    validate_measure_column,
 )
 
 
@@ -37,7 +37,7 @@ class GetBounds(GroupedMeasurementQueryExpr):
 
     def __post_init__(self):
         """Checks arguments to constructor."""
-        _validate_child_is_transformation(self.child)
+        validate_child_is_transformation(self.child)
         check_type(self.groupby_keys, (KeySet, Tuple[str, ...]))
         check_type(self.measure_column, str)
         check_type(self.lower_bound_column, str)
@@ -46,10 +46,10 @@ class GetBounds(GroupedMeasurementQueryExpr):
     def schema(self, catalog: Catalog) -> Schema:
         """Returns the schema resulting from evaluating this QueryExpr."""
         input_schema = self.child.schema(catalog)
-        _validate_groupby(self, input_schema)
-        _validate_measure_column(self, input_schema)
+        validate_groupby(self, input_schema)
+        validate_measure_column(self, input_schema)
         output_type = input_schema[self.measure_column].column_type
-        return _schema_for_groupby(
+        return schema_for_groupby(
             self,
             input_schema,
             {
